@@ -38,7 +38,7 @@ ex:Alice a schema:Person ;
 ## Installation
 
 ```sh
-gem install turtle_formatter   # once published
+gem install turtle_formatter   # from repo
 # or from source:
 gem build turtle_formatter.gemspec && gem install turtle_formatter-*.gem
 ```
