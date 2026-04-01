@@ -1,0 +1,32 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix schema: <https://schema.org/> .
+@prefix ex: <https://example.org/> .
+
+ex:Alice a schema:Person ;
+    schema:name "Alice" ;
+         schema:birthDate "1990-04-12"^^xsd:date ;
+    schema:email "alice@example.org" ;
+    schema:knows ex:Bob, ex:Carol .
+
+ex:Bob    a   schema:Person ;  schema:name "Bob Müller"@de ;
+schema:age 42 ;
+  schema:knows ex:Alice .
+
+ex:Carol a schema:Person ;
+  schema:name "Carol" ;
+  schema:address [
+    a schema:PostalAddress ;
+    schema:streetAddress "123 Main St" ;
+    schema:addressLocality "Brussels" ;
+    schema:addressCountry "BE"
+  ] .
+
+ex:MyOntology a owl:Ontology ;
+  rdfs:label "Example Ontology" ;
+  rdfs:comment "A small example for the formatter." ;
+  owl:imports <http://www.w3.org/2002/07/owl#> .
+
+ex:colors rdf:first "red" ; rdf:rest ( "green" "blue" ) .

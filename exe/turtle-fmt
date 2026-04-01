@@ -1,0 +1,75 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+require_relative "../turtle_formatter"
+
+require "optparse"
+
+options = { check: false, indent: 2 }
+
+parser = OptionParser.new do |o|
+  o.banner = "Usage: turtle-fmt [options] [file.ttl ...]"
+  o.separator ""
+  o.separator "Reads from stdin if no files given."
+  o.separator ""
+  o.on("--check", "-c",
+       "Exit non-zero if any file is not already formatted (dry-run)") do
+    options[:check] = true
+  end
+  o.on("--indent N", Integer,
+       "Indent width for blank node property lists (default: 2)") do |n|
+    options[:indent] = n
+  end
+  o.on("--version", "-v", "Print version and exit") do
+    puts "turtle-fmt 0.1.0"
+    exit
+  end
+  o.on("--help", "-h", "Show this help") { puts o; exit }
+end
+
+begin
+  parser.parse!
+rescue OptionParser::InvalidOption => e
+  warn e.message
+  exit 1
+end
+
+fmt = TurtleFormatter::Formatter.new(indent: options[:indent])
+errors = 0
+
+process = lambda do |source, label|
+  input = source.read
+  begin
+    doc    = TurtleFormatter::Parser.parse(input)
+    output = fmt.format(doc)
+  rescue TurtleFormatter::LexerError, TurtleFormatter::ParseError => e
+    warn "#{label}: #{e.message}"
+    errors += 1
+    return
+  end
+
+  if options[:check]
+    if input != output
+      warn "#{label}: not formatted"
+      errors += 1
+    end
+  else
+    print output
+  end
+end
+
+if ARGV.empty?
+  process.call($stdin, "<stdin>")
+else
+  ARGV.each do |path|
+    unless File.exist?(path)
+      warn "turtle-fmt: #{path}: No such file"
+      errors += 1
+      next
+    end
+    File.open(path, "r:UTF-8") { |f| process.call(f, path) }
+  end
+end
+
+exit(errors > 0 ? 1 : 0)

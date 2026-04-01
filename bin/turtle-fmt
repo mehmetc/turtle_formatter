@@ -1,0 +1,40 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+$LOAD_PATH.unshift(File.expand_path("../..", __FILE__))
+require "turtle_formatter"
+
+if ARGV.empty? && $stdin.tty?
+  warn "Usage: turtle-fmt [file.ttl ...]"
+  warn "       cat input.ttl | turtle-fmt"
+  exit 1
+end
+
+options = {}
+
+# Parse flags
+remaining = ARGV.reject do |arg|
+  case arg
+  when /\A--indent=(\d+)\z/ then options[:indent] = $1.to_i; true
+  when "--check"            then options[:check]  = true;     true
+  end
+end
+
+begin
+  input = remaining.any? ? remaining.map { |f| File.read(f, encoding: "UTF-8") }.join("\n") : $stdin.read
+  result = TurtleFormatter.format(input, options)
+
+  if options[:check]
+    if result == input
+      puts "Already formatted."
+    else
+      warn "Would reformat."
+      exit 1
+    end
+  else
+    print result
+  end
+rescue TurtleFormatter::LexerError, TurtleFormatter::ParseError => e
+  warn "Parse error: #{e.message}"
+  exit 1
+end
