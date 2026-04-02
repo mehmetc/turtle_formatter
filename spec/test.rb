@@ -157,6 +157,11 @@ module TurtleFormatter
                 fmt('ex:a ex:name "Hallo"@de .')
     end
 
+    test("lang-tagged numeric string") do
+      assert_eq "ex:a ex:pub \"1\"@nl .\n",
+                fmt('ex:a ex:pub "1"@nl .')
+    end
+
     test("datatype literal") do
       assert_eq "ex:a ex:date \"2024-01-01\"^^xsd:date .\n",
                 fmt('ex:a ex:date "2024-01-01"^^xsd:date .')

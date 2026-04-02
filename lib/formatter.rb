@@ -109,7 +109,8 @@ module TurtleFormatter
     def emit_literal(node)
       val = node.value
       # Pass-through numeric and boolean literals unchanged
-      return val if val.match?(/\A(?:true|false|[+-]?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)\z/i)
+      return val if node.lang.nil? && node.datatype.nil? &&
+                    val.match?(/\A(?:true|false|[+-]?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)\z/i)
 
       str = emit_string(val)
       if node.lang
